@@ -243,3 +243,17 @@ validation, semantic versioning, and Pull Requests, see the
 task belongs in
 [`hagitask-community-packages`](https://github.com/HagiCode-org/hagitask-community-packages),
 not in this repository.
+
+## Development
+
+Use Node.js 24 or newer. pnpm is pinned in `package.json`; run `corepack enable` once first.
+
+```bash
+pnpm install
+pnpm run validate   # build, then validate this repository's presets
+pnpm test           # build, then run test/*.test.mjs against dist/
+```
+
+## License
+
+Released under the MIT License. See [LICENSE](./LICENSE).
