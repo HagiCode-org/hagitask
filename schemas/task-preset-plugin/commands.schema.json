@@ -95,6 +95,11 @@
         "skill": {
           "type": "string"
         },
+        "icon": {
+          "type": "string",
+          "description": "Package-relative path of an image shown next to the command label. Must be under frontend/icons/ and end in .avif, .png, .webp or .svg (at most 256 KB).",
+          "pattern": "^(\\./)?frontend/icons/[A-Za-z0-9][A-Za-z0-9._-]*\\.(avif|png|webp|svg)$"
+        },
         "description": {
           "$ref": "#/$defs/localizedKey"
         },
