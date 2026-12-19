@@ -40,6 +40,13 @@ Generated packages contain `manifest.json`, `frontend/`, `backend/`, bilingual
 improvements. Add command definitions in `frontend/commands.json` and matching
 localized prompt files in `backend/templates/<locale>/commands/`.
 
+A command may carry an optional `icon`: a package-relative path under
+`frontend/icons/` (for example `"icon": "frontend/icons/init.avif"`) ending in
+`.avif`, `.png`, `.webp` or `.svg`. `validate` checks that the file exists and is
+at most 256 KB. The host inlines it as an image next to the command label; a
+command without `icon` renders as text only. Square 64x64 AVIF files keep the
+package small.
+
 `validate` discovers packages directly under `presets/` and `data/`, or validates
 a directory containing `manifest.json`. It returns exit code `0` only when all
 discovered packages pass. Human-readable diagnostics are printed by default;
