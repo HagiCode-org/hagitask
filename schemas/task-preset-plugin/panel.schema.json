@@ -125,6 +125,9 @@
         "output": {
           "type": "string"
         },
+        "acceptsContinuation": {
+          "type": "boolean"
+        },
         "selectionMode": {
           "type": "string",
           "enum": [
