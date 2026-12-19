@@ -106,6 +106,7 @@
         {
           "id": "researchDirection",
           "renderer": "multiline-text",
+          "acceptsContinuation": true,
           "inputType": "haginput",
           "label": {
             "key": "panel.directionLabel"

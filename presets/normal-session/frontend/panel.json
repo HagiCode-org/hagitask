@@ -104,6 +104,7 @@
         {
           "id": "normalSessionInput",
           "renderer": "multiline-text",
+          "acceptsContinuation": true,
           "inputType": "haginput",
           "label": {
             "key": "panel.inputLabel"
