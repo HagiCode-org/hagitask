@@ -244,6 +244,25 @@ Every preset panel must declare a project selector: a field with `renderer: "pro
 The selector is UI-only: it needs no `inputBindings` entry, prompt parameter or template
 change. `validate` reports a panel with no selector; `hagitask new` scaffolds one.
 
+A panel field may set the optional boolean `acceptsContinuation: true` to declare that it can
+receive continuation text passed in from outside the panel (for example, a session turned into a
+task). Omitting it, or setting it to `false`, is the same as not marking the field.
+
+- Only fields with `renderer: "text"` or `renderer: "multiline-text"` can be marked.
+- Each preset may mark at most one field.
+- `validate` reports a violation as an error that names the package, `frontend/panel.json`,
+  the field id, and the rule. For example: `field 'X' sets acceptsContinuation but renderer 'R'
+  is not allowed; only text and multiline-text fields can accept continuation text`, or
+  `field 'X' sets acceptsContinuation but field 'Y' already does; each preset allows at most one
+  continuation field`.
+- Hosts that read the package are expected to tolerate a violation: the backend ignores the
+  offending marker, keeps the preset available, and records a warning that names the preset id and
+  the ignored field id.
+
+The shipped `normal-session` preset marks `normalSessionInput`, and `research-investigation`
+marks `researchDirection`. The store pages do not describe individual panel field properties, so
+they need no change.
+
 For the user-facing walkthrough covering package creation, locale and store-page resources,
 validation, semantic versioning, and Pull Requests, see the
 [HagiTask community guide](https://docs.hagicode.com/guides/hagitask/community/). A community
