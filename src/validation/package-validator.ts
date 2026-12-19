@@ -278,6 +278,37 @@ function validateCrossFile(
   return errors;
 }
 
+const COMMAND_ICON_MAX_BYTES = 256 * 1024;
+const COMMAND_ICON_PATH = /^(\.\/)?frontend\/icons\/[A-Za-z0-9][A-Za-z0-9._-]*\.(avif|png|webp|svg)$/;
+
+/** Every command `icon` must be an image file that exists inside the package and stays small. */
+function validateCommandIcons(pkg: DiscoveredPackage, manifest: JsonObject): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const commandsRef = manifest.ui?.commands;
+  if (typeof commandsRef !== 'string' || commandsRef.length === 0) return errors;
+  const commandsPath = resolve(pkg.dir, commandsRef);
+  if (!commandsPath.startsWith(pkg.dir + sep)) return errors;
+  const parsed = readJson(commandsPath);
+  const commands: any[] = Array.isArray(parsed.value?.commands) ? parsed.value.commands : [];
+  const commandsFile = relative(pkg.dir, commandsPath).split(sep).join('/');
+  for (const command of commands) {
+    const icon = command?.icon;
+    if (icon === undefined) continue;
+    const field = `commands[${command?.id ?? '<unknown>'}].icon`;
+    if (typeof icon !== 'string' || !COMMAND_ICON_PATH.test(icon)) {
+      errors.push(errorFor(pkg, commandsFile, field, 'must be a path under frontend/icons/ ending in .avif, .png, .webp or .svg'));
+      continue;
+    }
+    const iconPath = resolve(pkg.dir, icon);
+    if (!existsSync(iconPath) || !statSync(iconPath).isFile()) {
+      errors.push(errorFor(pkg, commandsFile, field, `icon file '${icon}' does not exist in the package`));
+    } else if (statSync(iconPath).size > COMMAND_ICON_MAX_BYTES) {
+      errors.push(errorFor(pkg, commandsFile, field, `icon file '${icon}' is larger than ${COMMAND_ICON_MAX_BYTES / 1024} KB`));
+    }
+  }
+  return errors;
+}
+
 function validateContract(pkg: DiscoveredPackage, manifest: JsonObject, loader: SchemaLoader): ValidationError[] {
   const errors: ValidationError[] = [];
   const add = (file: string, field: string, message: string) => errors.push(errorFor(pkg, file, field, message));
@@ -306,6 +337,8 @@ function validateContract(pkg: DiscoveredPackage, manifest: JsonObject, loader: 
       }
     }
   }
+
+  errors.push(...validateCommandIcons(pkg, manifest));
 
   const taskPresetRef = manifest.backend?.taskPreset;
   if (typeof taskPresetRef !== 'string') return errors;
