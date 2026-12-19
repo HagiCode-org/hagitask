@@ -168,3 +168,108 @@ test('an unsupported scope source is reported with its package, file and selecti
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+
+function withPanelCopy(presetName, mutate) {
+  const fixture = mkdtempSync(join(root, '.test-fixture-'));
+  const packagePath = join(fixture, 'presets', presetName);
+  cpSync(join(root, 'presets', presetName), packagePath, { recursive: true });
+  const panelPath = join(packagePath, 'frontend', 'panel.json');
+  const panel = JSON.parse(readFileSync(panelPath, 'utf8'));
+  mutate(panel);
+  writeFileSync(panelPath, JSON.stringify(panel));
+  return { fixture, packagePath };
+}
+
+function findField(panel, id) {
+  for (const section of panel.sections) {
+    const field = section.fields.find((candidate) => candidate.id === id);
+    if (field) return field;
+  }
+  throw new Error(`field ${id} not found`);
+}
+
+const continuationRule = /acceptsContinuation/;
+
+test('shipped presets each mark exactly one continuation field', () => {
+  const normal = JSON.parse(readFileSync(join(root, 'presets', 'normal-session', 'frontend', 'panel.json'), 'utf8'));
+  const research = JSON.parse(readFileSync(join(root, 'presets', 'research-investigation', 'frontend', 'panel.json'), 'utf8'));
+  const marked = (panel) => panel.sections.flatMap((section) => section.fields).filter((field) => field.acceptsContinuation === true).map((field) => field.id);
+  assert.deepEqual(marked(normal), ['normalSessionInput']);
+  assert.deepEqual(marked(research), ['researchDirection']);
+});
+
+test('a preset that marks a second text field fails, naming the package, panel and field id', () => {
+  const { fixture, packagePath } = withPanelCopy('normal-session', (panel) => {
+    findField(panel, 'title').acceptsContinuation = true;
+  });
+  try {
+    const result = validatePackages(packagePath);
+    assert.equal(result.valid, false);
+    // normalSessionInput is already marked and comes first in panel order (context section is earlier),
+    // so the second marker reported is normalSessionInput; the message names both ids.
+    const error = result.errors.find((item) => continuationRule.test(item.message) && item.message.includes("'title'"));
+    assert.ok(error, result.errors.map((item) => item.message).join('\n'));
+    assert.match(error.message, /'normalSessionInput'/);
+    assert.match(error.message, /at most one/);
+    assert.match(error.packageId, /normal-session/);
+    assert.match(error.file, /normal-session\/frontend\/panel\.json$/);
+    assert.match(error.field, /acceptsContinuation$/);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test('marking a repository-access-selector field fails and names the field', () => {
+  const { fixture, packagePath } = withPanelCopy('normal-session', (panel) => {
+    findField(panel, 'targetRepositories').acceptsContinuation = true;
+  });
+  try {
+    const result = validatePackages(packagePath);
+    assert.equal(result.valid, false);
+    const error = result.errors.find((item) => continuationRule.test(item.message) && item.message.includes("'targetRepositories'"));
+    assert.ok(error, result.errors.map((item) => item.message).join('\n'));
+    assert.match(error.message, /repository-access-selector/);
+    assert.match(error.file, /normal-session\/frontend\/panel\.json$/);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test('acceptsContinuation false on several fields, including non-text renderers, does not fail', () => {
+  const { fixture, packagePath } = withPanelCopy('normal-session', (panel) => {
+    findField(panel, 'targetRepositories').acceptsContinuation = false;
+    findField(panel, 'title').acceptsContinuation = false;
+    findField(panel, 'projectId').acceptsContinuation = false;
+  });
+  try {
+    const result = validatePackages(packagePath);
+    assert.equal(result.valid, true, result.errors.map((item) => item.message).join('\n'));
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test('a non-boolean acceptsContinuation value is rejected by the schema', () => {
+  const { fixture, packagePath } = withPanelCopy('normal-session', (panel) => {
+    findField(panel, 'normalSessionInput').acceptsContinuation = 'yes';
+  });
+  try {
+    const result = validatePackages(packagePath);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((item) => /acceptsContinuation$/.test(item.field)), result.errors.map((item) => `${item.field}: ${item.message}`).join('\n'));
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test('a preset without any continuation marker is unaffected', () => {
+  const { fixture, packagePath } = withPanelCopy('normal-session', (panel) => {
+    delete findField(panel, 'normalSessionInput').acceptsContinuation;
+  });
+  try {
+    const result = validatePackages(packagePath);
+    assert.equal(result.valid, true, result.errors.map((item) => item.message).join('\n'));
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});

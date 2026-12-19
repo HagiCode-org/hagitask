@@ -19,6 +19,7 @@ const TARGET_SOURCES = new Set([
   'vault-registry',
   'project-registry',
 ]);
+const CONTINUATION_RENDERERS = new Set(['text', 'multiline-text']);
 
 type JsonObject = Record<string, any>;
 
@@ -334,6 +335,22 @@ function validateContract(pkg: DiscoveredPackage, manifest: JsonObject, loader: 
         Array.isArray(section?.fields) && section.fields.some((field: any) => field?.renderer === 'project-picker'));
       if (!hasSelector) {
         add('frontend/panel.json', 'sections', 'a project selector (renderer "project-picker") is required');
+      }
+      const continuationFields: string[] = [];
+      for (const section of sections) {
+        for (const field of Array.isArray(section?.fields) ? section.fields : []) {
+          if (field?.acceptsContinuation !== true) continue;
+          const id = String(field.id);
+          continuationFields.push(id);
+          if (!CONTINUATION_RENDERERS.has(field.renderer)) {
+            add('frontend/panel.json', `fields.${id}.acceptsContinuation`,
+              `field '${id}' sets acceptsContinuation but renderer '${field.renderer}' is not allowed; only text and multiline-text fields can accept continuation text`);
+          }
+        }
+      }
+      for (const id of continuationFields.slice(1)) {
+        add('frontend/panel.json', `fields.${id}.acceptsContinuation`,
+          `field '${id}' sets acceptsContinuation but field '${continuationFields[0]}' already does; each preset allows at most one continuation field`);
       }
     }
   }
