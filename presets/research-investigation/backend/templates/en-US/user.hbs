@@ -50,11 +50,7 @@ Modify only `write` repositories; treat the others as reference context. The acc
   - Whole project: covers all repositories of this project at access `{{accessType}}`.
 {{/if}}
 {{#if isSelectAll}}
-{{#if repositoryScopeFallback}}
-  - Covers all repositories of this project at access `{{selectAllAccess}}`; the list below is the saved snapshot because the current repository list could not be resolved.
-{{else}}
-  - Covers all repositories of this project at access `{{selectAllAccess}}`, resolved for this run:
-{{/if}}
+  - Covers the project and all repositories under it at access `{{selectAllAccess}}`.
 {{/if}}
 {{#each repositories}}
   - Repository `{{path}}` (`{{displayName}}`, access: `{{accessType}}`)

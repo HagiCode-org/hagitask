@@ -21,7 +21,6 @@ const fixtures = {
     isWholeProject: true,
     isSelectAll: false,
     repositories: [],
-    repositoryScopeFallback: false,
   },
   explicitList: {
     projectId: 'project-beta',
@@ -35,7 +34,6 @@ const fixtures = {
       repo('web', 'Web', 'read'),
       repo('docs', 'Docs', 'read'),
     ],
-    repositoryScopeFallback: false,
   },
   selectAll: {
     projectId: 'project-gamma',
@@ -45,19 +43,7 @@ const fixtures = {
     isWholeProject: false,
     isSelectAll: true,
     selectAllAccess: 'read',
-    repositories: [repo('svc', 'Service', 'read'), repo('lib', 'Library', 'read')],
-    repositoryScopeFallback: false,
-  },
-  selectAllFallback: {
-    projectId: 'project-delta',
-    name: 'Delta',
-    physicalPath: '/repos/delta',
-    accessType: 'write',
-    isWholeProject: false,
-    isSelectAll: true,
-    selectAllAccess: 'write',
-    repositories: [repo('core', 'Core', 'write')],
-    repositoryScopeFallback: true,
+    repositories: [],
   },
 };
 
@@ -118,16 +104,12 @@ for (const presetId of PRESET_IDS) {
       const section = projectSection(render(presetId, locale, [fixtures.wholeProject, fixtures.selectAll]));
       const whole = locale === 'en-US' ? /Whole project: covers all repositories/ : /整个项目：涵盖该项目的全部仓库/;
       assert.match(section, whole);
-      const selectAll = locale === 'en-US' ? /Covers all repositories of this project at access `read`, resolved for this run/ : /涵盖该项目的全部仓库，访问模式为 `read`|涵盖该项目的全部仓库，权限为 `read`/;
+      const selectAll = locale === 'en-US'
+        ? /Covers the project and all repositories under it at access `read`/
+        : /涵盖该项目及其下所有仓库，(访问模式|权限)为 `read`/;
       assert.match(section, selectAll);
-      assert.ok(section.includes('`Service`') && section.includes('`Library`'), 'resolved select-all repositories listed');
-      assert.doesNotMatch(section, /saved snapshot|保存时的快照/, 'no fallback note without fallback');
-    });
-
-    test(`${presetId} ${locale} marks a select-all snapshot fallback`, () => {
-      const section = projectSection(render(presetId, locale, [fixtures.selectAllFallback]));
-      assert.match(section, locale === 'en-US' ? /saved snapshot/ : /保存时的快照/);
-      assert.ok(section.includes('`Core`'));
+      // A select-all project is named by its path only: no repository is listed and no snapshot or resolution note appears.
+      assert.doesNotMatch(section, /resolved for this run|saved snapshot|本次运行时解析|保存时的快照/);
     });
 
     test(`${presetId} ${locale} carries the write-only sentence without enforcement wording`, () => {
