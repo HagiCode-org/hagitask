@@ -7,8 +7,9 @@
 
 HagiTask is the offline toolkit for authoring HagiTask preset-task packages. It ships a
 `hagitask validate` command that checks packages against the shipped schemas, a
-`hagitask new` command that scaffolds a package, a validation API, and the preset
-packages `normal-session` and `research-investigation`.
+`hagitask new` command that scaffolds a package, and a validation API. This repository
+also holds the preset packages `normal-session` and `research-investigation`; the npm
+package does not include them.
 
 ## npm CLI
 

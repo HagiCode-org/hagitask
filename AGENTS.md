@@ -23,7 +23,7 @@ pnpm run validate
 pnpm test
 ```
 
-Node.js 24+ is required. `npx hagitask validate .` / `hagitask new <name>` are the CLI entry points; `pnpm run validate` builds first and validates this repository. `npm-publish.yml` publishes dev/release npm versions after `pnpm test`; `dist/` is build output.
+Node.js 24+ is required. `npx hagitask validate .` / `hagitask new <name>` are the CLI entry points; `pnpm run validate` builds first and validates this repository. `npm-publish.yml` publishes dev/release npm versions after `pnpm test`; `release-draft-action.yml` drafts a GitHub release, and `release-publish-scheduled.yml` publishes the newest draft daily at 00:00 America/Los_Angeles and dispatches `npm-publish.yml` for its tag. `dist/` is build output.
 
 Validate authored package files against the matching schema. Keep `$schema` references intact and run the relevant tests after schema or package changes.
 
