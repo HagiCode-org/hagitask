@@ -47,8 +47,8 @@ Modify only `write` repositories; treat the others as reference context. The acc
 {{/if}}
 
 ## Requirements
-1. Keep repository edits restricted to repositories explicitly selected with write access, and vault edits restricted to vaults listed with `write` access.
-2. Treat read-only repositories, read-only vaults, and project references as supporting context.
+1. Modify only repositories with `write` access, including repositories under project references, and vaults with `write` access.
+2. Treat read-only repositories, read-only vaults, and the read-only parts of project references as supporting context.
 3. Reply in the user's input language by default; for mixed-language input, follow the last explicit language instruction.
 4. If no writable repository is selected, do read-only analysis only and provide actionable follow-up edit suggestions.
 
